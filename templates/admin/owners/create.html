@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Add Owner - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.owners') }}">Owners</a></li>
+                <li class="breadcrumb-item active">Add New</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Add Owner</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Personal Information -->
+            <div class="card mb-4">
+                <div class="card-header">Personal Information</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            <input type="text" name="first_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Middle Name</label>
+                            <input type="text" name="middle_name" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" name="last_name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-2">
+                            <label class="form-label">Suffix</label>
+                            <input type="text" name="suffix" class="form-control" placeholder="Jr., Sr.">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Mobile</label>
+                            <input type="tel" name="mobile" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div class="card mb-4">
+                <div class="card-header">Address</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Address Line 1</label>
+                        <input type="text" name="address_line1" class="form-control" placeholder="Street address">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address Line 2</label>
+                        <input type="text" name="address_line2" class="form-control"
+                            placeholder="Apartment, unit, etc.">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">City</label>
+                            <input type="text" name="city" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Province</label>
+                            <input type="text" name="province" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Postal Code</label>
+                            <input type="text" name="postal_code" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Identification -->
+            <div class="card mb-4">
+                <div class="card-header">Identification</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">ID Type</label>
+                            <select name="id_type" class="form-select">
+                                <option value="">Select...</option>
+                                <option value="passport">Passport</option>
+                                <option value="drivers_license">Driver's License</option>
+                                <option value="national_id">National ID</option>
+                                <option value="sss">SSS</option>
+                                <option value="philhealth">PhilHealth</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">ID Number</label>
+                            <input type="text" name="id_number" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">TIN</label>
+                            <input type="text" name="tin" class="form-control" placeholder="Tax ID Number">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-2"></i>Create Owner
+                </button>
+                <a href="{{ url_for('admin.owners') }}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

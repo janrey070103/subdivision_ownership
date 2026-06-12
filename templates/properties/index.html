@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Properties - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Properties</h1>
+        <p class="page-subtitle">Manage subdivision lots and properties</p>
+    </div>
+    {% if current_user.is_staff() %}
+    <a href="{{ url_for('properties.create') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>Add Property
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="available" {% if current_filters.status=='available' %}selected{% endif %}>Available
+                </option>
+                <option value="reserved" {% if current_filters.status=='reserved' %}selected{% endif %}>Reserved
+                </option>
+                <option value="sold" {% if current_filters.status=='sold' %}selected{% endif %}>Sold</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Type</label>
+            <select name="type" class="form-select">
+                <option value="">All Types</option>
+                <option value="residential" {% if current_filters.type=='residential' %}selected{% endif %}>Residential
+                </option>
+                <option value="commercial" {% if current_filters.type=='commercial' %}selected{% endif %}>Commercial
+                </option>
+                <option value="corner_lot" {% if current_filters.type=='corner_lot' %}selected{% endif %}>Corner Lot
+                </option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Block</label>
+            <select name="block" class="form-select">
+                <option value="">All Blocks</option>
+                {% for block in blocks %}
+                <option value="{{ block }}" {% if current_filters.block==block %}selected{% endif %}>Block {{ block }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Sort By</label>
+            <select name="sort" class="form-select">
+                <option value="block_number" {% if current_filters.sort=='block_number' %}selected{% endif %}>Block
+                </option>
+                <option value="lot_number" {% if current_filters.sort=='lot_number' %}selected{% endif %}>Lot</option>
+                <option value="price" {% if current_filters.sort=='price' %}selected{% endif %}>Price</option>
+                <option value="area_sqm" {% if current_filters.sort=='area_sqm' %}selected{% endif %}>Area</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-funnel me-2"></i>Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Properties Table -->
+<div class="table-container">
+    <table class="table table-sortable">
+        <thead>
+            <tr>
+                <th class="sortable">Block</th>
+                <th class="sortable">Lot</th>
+                <th class="sortable">Area (sqm)</th>
+                <th class="sortable">Price</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Owner</th>
+                <th width="120">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for property in properties.items %}
+            <tr>
+                <td>{{ property.block_number }}</td>
+                <td>{{ property.lot_number }}</td>
+                <td>{{ '{:,.2f}'.format(property.area_sqm) }}</td>
+                <td class="text-primary fw-semibold">₱{{ '{:,.2f}'.format(property.price) }}</td>
+                <td>{{ property.property_type|replace('_', ' ')|title }}</td>
+                <td>
+                    <span class="badge badge-{{ property.get_status_color() }}">
+                        {{ property.status|capitalize }}
+                    </span>
+                </td>
+                <td>
+                    {% if property.current_owner %}
+                    {{ property.current_owner.full_name }}
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{{ url_for('properties.view', id=property.id) }}" class="btn btn-light" title="View">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        {% if current_user.is_staff() %}
+                        <a href="{{ url_for('properties.edit', id=property.id) }}" class="btn btn-light" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="bi bi-house-door empty-state-icon"></i>
+                        <h5 class="empty-state-title">No properties found</h5>
+                        <p class="empty-state-text">Try adjusting your filters or add a new property.</p>
+                        {% if current_user.is_staff() %}
+                        <a href="{{ url_for('properties.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>Add Property
+                        </a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if properties.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if properties.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('properties.index', page=properties.prev_num, **current_filters) }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for page in properties.iter_pages() %}
+        {% if page %}
+        <li class="page-item {% if page == properties.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('properties.index', page=page, **current_filters) }}">{{ page }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+        {% endfor %}
+
+        {% if properties.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('properties.index', page=properties.next_num, **current_filters) }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

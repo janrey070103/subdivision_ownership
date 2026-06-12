@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Pipeline - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Sales Pipeline</h1>
+        <p class="page-subtitle">Track transaction workflow status</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('sales.index', view='list') }}" class="btn btn-outline-primary">
+            <i class="bi bi-list-ul me-2"></i>List View
+        </a>
+        {% if current_user.is_staff() %}
+        <a href="{{ url_for('sales.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>New Sale
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Pipeline Board -->
+<div class="pipeline-board">
+    <!-- Inquiry Column -->
+    <div class="pipeline-column inquiry">
+        <div class="pipeline-header">
+            <span class="pipeline-title">Inquiry</span>
+            <span class="pipeline-count">{{ inquiries|length }}</span>
+        </div>
+        {% for txn in inquiries %}
+        <a href="{{ url_for('sales.view', id=txn.id) }}" class="pipeline-card">
+            <div class="pipeline-card-title">{{ txn.transaction_number }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.buyer_name }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.property.block_lot if txn.property else 'N/A' }}</div>
+            <div class="pipeline-card-price">₱{{ '{:,.0f}'.format(txn.selling_price) }}</div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No inquiries</div>
+        {% endfor %}
+    </div>
+
+    <!-- Reserved Column -->
+    <div class="pipeline-column reserved">
+        <div class="pipeline-header">
+            <span class="pipeline-title">Reserved</span>
+            <span class="pipeline-count">{{ reserved|length }}</span>
+        </div>
+        {% for txn in reserved %}
+        <a href="{{ url_for('sales.view', id=txn.id) }}" class="pipeline-card">
+            <div class="pipeline-card-title">{{ txn.transaction_number }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.buyer_name }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.property.block_lot if txn.property else 'N/A' }}</div>
+            <div class="pipeline-card-price">₱{{ '{:,.0f}'.format(txn.selling_price) }}</div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No reservations</div>
+        {% endfor %}
+    </div>
+
+    <!-- Approved Column -->
+    <div class="pipeline-column approved">
+        <div class="pipeline-header">
+            <span class="pipeline-title">Approved</span>
+            <span class="pipeline-count">{{ approved|length }}</span>
+        </div>
+        {% for txn in approved %}
+        <a href="{{ url_for('sales.view', id=txn.id) }}" class="pipeline-card">
+            <div class="pipeline-card-title">{{ txn.transaction_number }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.buyer_name }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.property.block_lot if txn.property else 'N/A' }}</div>
+            <div class="pipeline-card-price">₱{{ '{:,.0f}'.format(txn.selling_price) }}</div>
+            <div class="progress mt-2" style="height: 4px;">
+                <div class="progress-bar bg-success" style="width: {{ txn.payment_progress }}%;"></div>
+            </div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No approved</div>
+        {% endfor %}
+    </div>
+
+    <!-- Sold Column -->
+    <div class="pipeline-column sold">
+        <div class="pipeline-header">
+            <span class="pipeline-title">Sold</span>
+            <span class="pipeline-count">{{ sold|length }}</span>
+        </div>
+        {% for txn in sold %}
+        <a href="{{ url_for('sales.view', id=txn.id) }}" class="pipeline-card">
+            <div class="pipeline-card-title">{{ txn.transaction_number }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.buyer_name }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.property.block_lot if txn.property else 'N/A' }}</div>
+            <div class="pipeline-card-price">₱{{ '{:,.0f}'.format(txn.selling_price) }}</div>
+            <div class="progress mt-2" style="height: 4px;">
+                <div class="progress-bar bg-success" style="width: {{ txn.payment_progress }}%;"></div>
+            </div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No sold</div>
+        {% endfor %}
+    </div>
+
+    <!-- Completed Column -->
+    <div class="pipeline-column completed">
+        <div class="pipeline-header">
+            <span class="pipeline-title">Completed</span>
+            <span class="pipeline-count">{{ completed|length }}</span>
+        </div>
+        {% for txn in completed %}
+        <a href="{{ url_for('sales.view', id=txn.id) }}" class="pipeline-card">
+            <div class="pipeline-card-title">{{ txn.transaction_number }}</div>
+            <div class="pipeline-card-subtitle">{{ txn.buyer_name }}</div>
+            <div class="pipeline-card-price text-success">
+                <i class="bi bi-check-circle me-1"></i>Complete
+            </div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No completed</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

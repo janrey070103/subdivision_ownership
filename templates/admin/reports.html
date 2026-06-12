@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics & Reports - Subdivision Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chart-card h5 {
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-card h5 i {
+        color: #16a34a;
+    }
+
+    .chart-container {
+        position: relative;
+        flex-grow: 1;
+        min-height: 300px;
+        width: 100%;
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .kpi-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #16a34a;
+    }
+
+    .kpi-label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .kpi-icon {
+        width: 48px;
+        height: 48px;
+        background: #dcfce7;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.75rem;
+        color: #16a34a;
+        font-size: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Analytics & Reports</h1>
+        <p class="page-subtitle">Data visualization and insights</p>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-icon"><i class="bi bi-house-door"></i></div>
+        <div class="kpi-value">{{ property_stats.total }}</div>
+        <div class="kpi-label">Total Properties</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background: #dbeafe; color: #2563eb;"><i class="bi bi-currency-dollar"></i></div>
+        <div class="kpi-value" style="color: #2563eb;">₱{{ '{:,.0f}'.format(sales_stats.total_value / 1000000) }}M</div>
+        <div class="kpi-label">Total Sales Value</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background: #fef3c7; color: #d97706;"><i class="bi bi-cash-stack"></i></div>
+        <div class="kpi-value" style="color: #d97706;">₱{{ '{:,.0f}'.format(sales_stats.total_collected / 1000000) }}M
+        </div>
+        <div class="kpi-label">Total Collected</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-icon" style="background: #fee2e2; color: #dc2626;"><i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <div class="kpi-value" style="color: #dc2626;">{{ request_stats.urgent }}</div>
+        <div class="kpi-label">Urgent Requests</div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Property Status Pie Chart -->
+    <div class="col-lg-4">
+        <div class="chart-card">
+            <h5><i class="bi bi-pie-chart"></i> Property Status</h5>
+            <div class="chart-container">
+                <canvas id="propertyPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Property Type Bar Chart -->
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <h5><i class="bi bi-bar-chart"></i> Properties by Type</h5>
+            <div class="chart-container">
+                <canvas id="propertyTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Monthly Sales Line Chart -->
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <h5><i class="bi bi-graph-up"></i> Monthly Sales Trend</h5>
+            <div class="chart-container">
+                <canvas id="monthlySalesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Pipeline -->
+    <div class="col-lg-4">
+        <div class="chart-card">
+            <h5><i class="bi bi-funnel"></i> Sales Pipeline</h5>
+            <div class="chart-container">
+                <canvas id="salesPipelineChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Request Categories Donut -->
+    <div class="col-lg-4">
+        <div class="chart-card">
+            <h5><i class="bi bi-chat-left-text"></i> Request Categories</h5>
+            <div class="chart-container">
+                <canvas id="requestCategoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Status Summary -->
+    <div class="col-lg-8">
+        <div class="chart-card">
+            <h5><i class="bi bi-inbox"></i> Request Queue Summary</h5>
+            <div class="chart-container">
+                <canvas id="requestStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // @ts-nocheck
+    /* eslint-disable */
+    // Global defaults
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#6b7280';
+
+    // Color palette
+    const colors = {
+        primary: '#16a34a',
+        success: '#22c55e',
+        warning: '#f59e0b',
+        danger: '#ef4444',
+        info: '#3b82f6',
+        secondary: '#6b7280',
+        backgrounds: ['#16a34a', '#22c55e', '#4ade80', '#86efac', '#bbf7d0']
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // 1. Property Status Pie Chart
+        new Chart(document.getElementById('propertyPieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Available', 'Reserved', 'Sold'],
+                datasets: [{
+                    data: [
+                        {{ property_stats.available }},
+                        {{ property_stats.reserved }},
+                        {{ property_stats.sold }}
+                    ],
+                    backgroundColor: [colors.success, colors.warning, colors.secondary],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return ` ${context.label}: ${context.raw} properties`;
+                            }
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+
+        // 2. Property Type Bar Chart
+        const propTypeData = {{ property_type_data| safe }};
+        new Chart(document.getElementById('propertyTypeChart'), {
+            type: 'bar',
+            data: {
+                labels: propTypeData.map(d => d.type),
+                datasets: [{
+                    label: 'Properties',
+                    data: propTypeData.map(d => d.count),
+                    backgroundColor: colors.primary,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { borderDash: [2, 4] } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 3. Monthly Sales Line Chart
+        const monthlyData = {{ monthly_sales| safe }};
+        new Chart(document.getElementById('monthlySalesChart'), {
+            type: 'line',
+            data: {
+                labels: monthlyData.map(d => d.month),
+                datasets: [{
+                    label: 'Sales',
+                    data: monthlyData.map(d => d.count),
+                    borderColor: colors.primary,
+                    backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { borderDash: [2, 4] } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 4. Sales Pipeline (Horizontal Bar)
+        const pipelineData = {{ sales_pipeline| safe }};
+        const pipelineColors = ['#94a3b8', '#f59e0b', '#22c55e', '#3b82f6', '#16a34a'];
+
+        new Chart(document.getElementById('salesPipelineChart'), {
+            type: 'bar',
+            data: {
+                labels: pipelineData.map(d => d.stage),
+                datasets: [{
+                    label: 'Transactions',
+                    data: pipelineData.map(d => d.count),
+                    backgroundColor: pipelineColors,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { beginAtZero: true },
+                    y: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 5. Request Categories (Doughnut)
+        const reqCatData = {{ request_category_data| safe }};
+        const reqCatCtx = document.getElementById('requestCategoryChart');
+
+        if (reqCatData.length === 0) {
+            reqCatCtx.parentElement.innerHTML = '<div class="text-center text-muted py-5"><i class="bi bi-inbox fs-1 d-block mb-3"></i>No requests yet</div>';
+        } else {
+            new Chart(reqCatCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: reqCatData.map(d => d.category),
+                    datasets: [{
+                        data: reqCatData.map(d => d.count),
+                        backgroundColor: ['#16a34a', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12 } }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        // 6. Request Status (Bar)
+        new Chart(document.getElementById('requestStatusChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Queued', 'In Progress', 'Resolved', 'Urgent'],
+                datasets: [{
+                    label: 'Requests',
+                    data: [
+                        {{ request_stats.queued }},
+                        {{ request_stats.in_progress }},
+                        {{ request_stats.resolved }},
+                        {{ request_stats.urgent }}
+                    ],
+                    backgroundColor: ['#f59e0b', '#3b82f6', '#22c55e', '#ef4444'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Sales List - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Sales Transactions</h1>
+        <p class="page-subtitle">List view of all transactions</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('sales.index') }}" class="btn btn-outline-primary">
+            <i class="bi bi-kanban me-2"></i>Board View
+        </a>
+        {% if current_user.is_staff() %}
+        <a href="{{ url_for('sales.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>New Sale
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="table-container">
+    <table class="table table-sortable">
+        <thead>
+            <tr>
+                <th class="sortable">Transaction #</th>
+                <th>Property</th>
+                <th>Buyer</th>
+                <th class="sortable">Price</th>
+                <th>Paid</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th width="100">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for txn in transactions.items %}
+            <tr>
+                <td><a href="{{ url_for('sales.view', id=txn.id) }}">{{ txn.transaction_number }}</a></td>
+                <td>{{ txn.property.block_lot if txn.property else 'N/A' }}</td>
+                <td>{{ txn.buyer_name }}</td>
+                <td class="text-primary fw-semibold">₱{{ '{:,.2f}'.format(txn.selling_price) }}</td>
+                <td class="text-success">₱{{ '{:,.2f}'.format(txn.total_paid) }}</td>
+                <td><span class="badge badge-{{ txn.get_status_color() }}">{{ txn.status|capitalize }}</span></td>
+                <td>{{ txn.inquiry_date.strftime('%b %d, %Y') }}</td>
+                <td>
+                    <a href="{{ url_for('sales.view', id=txn.id) }}" class="btn btn-sm btn-light">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="bi bi-cash-stack empty-state-icon"></i>
+                        <h5 class="empty-state-title">No transactions found</h5>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if transactions.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if transactions.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('sales.index', page=transactions.prev_num, view='list') }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for page in transactions.iter_pages() %}
+        {% if page %}
+        <li class="page-item {% if page == transactions.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('sales.index', page=page, view='list') }}">{{ page }}</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% endif %}
+        {% endfor %}
+
+        {% if transactions.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('sales.index', page=transactions.next_num, view='list') }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

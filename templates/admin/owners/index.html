@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Owners - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Owners</h1>
+        <p class="page-subtitle">Manage property owners</p>
+    </div>
+    <a href="{{ url_for('admin.create_owner') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>Add Owner
+    </a>
+</div>
+
+<!-- Search -->
+<div class="filter-bar">
+    <form method="GET" class="row g-3">
+        <div class="col-md-8">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" class="form-control" placeholder="Search by name or email..."
+                value="{{ search }}">
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search me-2"></i>Search
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Properties</th>
+                <th width="100">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for owner in owners.items %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('admin.view_owner', id=owner.id) }}" class="fw-semibold">{{ owner.full_name
+                        }}</a>
+                </td>
+                <td>{{ owner.email or '—' }}</td>
+                <td>{{ owner.mobile or owner.phone or '—' }}</td>
+                <td>
+                    <span class="badge bg-primary">{{ owner.property_count() }}</span>
+                </td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{{ url_for('admin.view_owner', id=owner.id) }}" class="btn btn-light" title="View">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.edit_owner', id=owner.id) }}" class="btn btn-light" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center py-5">No owners found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if owners.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% for page in owners.iter_pages() %}
+        {% if page %}
+        <li class="page-item {% if page == owners.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.owners', page=page, search=search) }}">{{ page }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

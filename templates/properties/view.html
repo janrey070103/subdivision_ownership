@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{{ property.block_lot }} - Property Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('properties.index') }}">Properties</a></li>
+                <li class="breadcrumb-item active">{{ property.block_lot }}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ property.block_lot }}</h1>
+    </div>
+    {% if current_user.is_staff() %}
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('properties.edit', id=property.id) }}" class="btn btn-primary">
+            <i class="bi bi-pencil me-2"></i>Edit
+        </a>
+        <a href="{{ url_for('properties.transfer', id=property.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left-right me-2"></i>Transfer
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <!-- Property Details -->
+    <div class="col-lg-8">
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Property Information</h5>
+                <span class="badge badge-{{ property.get_status_color() }} fs-sm">{{ property.status|capitalize
+                    }}</span>
+            </div>
+            <div class="detail-body">
+                <div class="detail-row">
+                    <div class="detail-label">Block / Lot</div>
+                    <div class="detail-value">{{ property.block_lot }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Property Type</div>
+                    <div class="detail-value">{{ property.property_type|replace('_', ' ')|title }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Area</div>
+                    <div class="detail-value">{{ '{:,.2f}'.format(property.area_sqm) }} sqm</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Price</div>
+                    <div class="detail-value text-primary fw-semibold">₱{{ '{:,.2f}'.format(property.price) }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Price per sqm</div>
+                    <div class="detail-value">₱{{ '{:,.2f}'.format(property.price_per_sqm or 0) }}</div>
+                </div>
+                {% if property.phase %}
+                <div class="detail-row">
+                    <div class="detail-label">Phase</div>
+                    <div class="detail-value">{{ property.phase }}</div>
+                </div>
+                {% endif %}
+                {% if property.street %}
+                <div class="detail-row">
+                    <div class="detail-label">Street</div>
+                    <div class="detail-value">{{ property.street }}</div>
+                </div>
+                {% endif %}
+                {% if property.description %}
+                <div class="detail-row">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value">{{ property.description }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Current Owner -->
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Current Owner</h5>
+            </div>
+            <div class="detail-body">
+                {% if property.current_owner %}
+                <div class="detail-row">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">
+                        <a href="{{ url_for('admin.view_owner', id=property.current_owner.id) }}">
+                            {{ property.current_owner.full_name }}
+                        </a>
+                    </div>
+                </div>
+                {% if property.current_owner.email %}
+                <div class="detail-row">
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">{{ property.current_owner.email }}</div>
+                </div>
+                {% endif %}
+                {% if property.current_owner.mobile or property.current_owner.phone %}
+                <div class="detail-row">
+                    <div class="detail-label">Phone</div>
+                    <div class="detail-value">{{ property.current_owner.mobile or property.current_owner.phone }}</div>
+                </div>
+                {% endif %}
+                {% else %}
+                <div class="text-muted text-center py-4">
+                    <i class="bi bi-person-x" style="font-size: 2rem;"></i>
+                    <p class="mb-0 mt-2">No owner assigned</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Ownership History -->
+    <div class="col-lg-4">
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Ownership History</h5>
+            </div>
+            <div class="detail-body">
+                {% if ownership_history %}
+                <div class="timeline">
+                    {% for history in ownership_history %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">{{ history.owner.full_name }}</div>
+                            <div class="timeline-date">{{ history.transfer_date.strftime('%b %d, %Y') }}</div>
+                            <div class="timeline-text">{{ history.transfer_type|capitalize }} transfer</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-muted text-center py-3">
+                    <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
+                    <p class="mb-0 mt-2">No transfer history</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        {% if current_user.is_staff() and property.status == 'available' %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="mb-3">Quick Actions</h6>
+                <a href="{{ url_for('sales.create') }}?property_id={{ property.id }}" class="btn btn-success w-100">
+                    <i class="bi bi-cash-stack me-2"></i>Create Sale
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

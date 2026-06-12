@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Request Board - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Request Status Board</h1>
+        <p class="page-subtitle">Visual workflow status</p>
+    </div>
+    <a href="{{ url_for('requests.index') }}" class="btn btn-outline-primary">
+        <i class="bi bi-list me-2"></i>List View
+    </a>
+</div>
+
+<div class="pipeline-board">
+    <!-- Queued Column -->
+    <div class="pipeline-column reserved">
+        <div class="pipeline-header">
+            <span class="pipeline-title">Queued</span>
+            <span class="pipeline-count">{{ queued|length }}</span>
+        </div>
+        {% for req in queued %}
+        <a href="{{ url_for('requests.view', id=req.id) }}"
+            class="pipeline-card {% if req.priority == 1 %}border-danger{% endif %}">
+            <div class="d-flex justify-content-between">
+                <div class="pipeline-card-title">{{ req.subject[:40] }}{% if req.subject|length > 40 %}...{% endif %}
+                </div>
+                {% if req.priority == 1 %}
+                <span class="badge badge-danger">Urgent</span>
+                {% endif %}
+            </div>
+            <div class="pipeline-card-subtitle">{{ req.get_category_label() }}</div>
+            <div class="pipeline-card-subtitle">{{ req.owner.full_name if req.owner else 'N/A' }}</div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No queued requests</div>
+        {% endfor %}
+    </div>
+
+    <!-- In Progress Column -->
+    <div class="pipeline-column approved">
+        <div class="pipeline-header">
+            <span class="pipeline-title">In Progress</span>
+            <span class="pipeline-count">{{ in_progress|length }}</span>
+        </div>
+        {% for req in in_progress %}
+        <a href="{{ url_for('requests.view', id=req.id) }}" class="pipeline-card">
+            <div class="pipeline-card-title">{{ req.subject[:40] }}{% if req.subject|length > 40 %}...{% endif %}</div>
+            <div class="pipeline-card-subtitle">{{ req.get_category_label() }}</div>
+            <div class="pipeline-card-subtitle text-primary">
+                <i class="bi bi-person me-1"></i>{{ req.assignee.first_name if req.assignee else 'Unassigned' }}
+            </div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No requests in progress</div>
+        {% endfor %}
+    </div>
+
+    <!-- Resolved Today Column -->
+    <div class="pipeline-column completed">
+        <div class="pipeline-header">
+            <span class="pipeline-title">Resolved Today</span>
+            <span class="pipeline-count">{{ resolved_today|length }}</span>
+        </div>
+        {% for req in resolved_today %}
+        <a href="{{ url_for('requests.view', id=req.id) }}" class="pipeline-card">
+            <div class="pipeline-card-title">{{ req.subject[:40] }}{% if req.subject|length > 40 %}...{% endif %}</div>
+            <div class="pipeline-card-subtitle text-success">
+                <i class="bi bi-check-circle me-1"></i>Resolved
+            </div>
+        </a>
+        {% else %}
+        <div class="text-center text-muted py-4">No resolved today</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

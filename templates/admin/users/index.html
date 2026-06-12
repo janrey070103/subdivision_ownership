@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">User Management</h1>
+        <p class="page-subtitle">Manage system users and roles</p>
+    </div>
+    <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>Add User
+    </a>
+</div>
+
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th width="140">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users.items %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="user-avatar" style="width: 36px; height: 36px; font-size: 0.75rem;">
+                            {{ user.first_name[0] }}{{ user.last_name[0] }}
+                        </div>
+                        <div>
+                            <div class="fw-semibold">{{ user.full_name }}</div>
+                            <div class="text-muted fs-xs">@{{ user.username }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ user.email }}</td>
+                <td>
+                    <span
+                        class="badge {% if user.role == 'admin' %}bg-danger{% elif user.role == 'staff' %}bg-primary{% else %}bg-secondary{% endif %}">
+                        {{ user.role|capitalize }}
+                    </span>
+                </td>
+                <td>
+                    {% if user.is_active %}
+                    <span class="badge badge-success">Active</span>
+                    {% else %}
+                    <span class="badge badge-secondary">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.last_login.strftime('%b %d, %Y') if user.last_login else 'Never' }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{{ url_for('admin.edit_user', id=user.id) }}" class="btn btn-light" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        {% if user.id != current_user.id %}
+                        <form method="POST" action="{{ url_for('admin.toggle_user_status', id=user.id) }}"
+                            class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-light"
+                                title="{{ 'Deactivate' if user.is_active else 'Activate' }}">
+                                <i class="bi bi-{{ 'toggle-on text-success' if user.is_active else 'toggle-off' }}"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center py-5">No users found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if users.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% for page in users.iter_pages() %}
+        {% if page %}
+        <li class="page-item {% if page == users.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.users', page=page) }}">{{ page }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

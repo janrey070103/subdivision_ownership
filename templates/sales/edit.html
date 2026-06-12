@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Transaction - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('sales.index') }}">Sales</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('sales.view', id=transaction.id) }}">{{
+                        transaction.transaction_number }}</a></li>
+                <li class="breadcrumb-item active">Edit</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Edit Transaction</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Transaction Details</div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <h6 class="text-muted mb-3">Buyer Information</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">Buyer Name <span class="text-danger">*</span></label>
+                        <input type="text" name="buyer_name" class="form-control" value="{{ transaction.buyer_name }}"
+                            required>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="buyer_email" class="form-control"
+                                value="{{ transaction.buyer_email or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" name="buyer_phone" class="form-control"
+                                value="{{ transaction.buyer_phone or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="buyer_address" class="form-control"
+                            rows="2">{{ transaction.buyer_address or '' }}</textarea>
+                    </div>
+
+                    <hr class="my-4">
+                    <h6 class="text-muted mb-3">Payment Terms</h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Selling Price (₱) <span class="text-danger">*</span></label>
+                            <input type="number" name="selling_price" class="form-control"
+                                value="{{ transaction.selling_price }}" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Reservation Fee (₱)</label>
+                            <input type="number" name="reservation_fee" class="form-control"
+                                value="{{ transaction.reservation_fee }}" step="0.01" min="0">
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Payment Type</label>
+                        <select name="payment_type" class="form-select">
+                            <option value="cash" {% if transaction.payment_type=='cash' %}selected{% endif %}>Cash
+                            </option>
+                            <option value="installment" {% if transaction.payment_type=='installment' %}selected{% endif
+                                %}>Installment</option>
+                            <option value="bank_financing" {% if transaction.payment_type=='bank_financing' %}selected{%
+                                endif %}>Bank Financing</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Update Transaction
+                        </button>
+                        <a href="{{ url_for('sales.view', id=transaction.id) }}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

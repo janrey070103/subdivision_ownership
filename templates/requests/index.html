@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Requests - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Request Queue</h1>
+        <p class="page-subtitle">Manage resident service requests</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if current_user.is_staff() %}
+        <a href="{{ url_for('requests.board') }}" class="btn btn-outline-primary">
+            <i class="bi bi-kanban me-2"></i>Status Board
+        </a>
+        {% endif %}
+        <a href="{{ url_for('requests.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>New Request
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card warning">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <div class="stat-value">{{ queued_count }}</div>
+                    <div class="stat-label">In Queue</div>
+                </div>
+                <div class="stat-icon warning"><i class="bi bi-inbox"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card primary">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <div class="stat-value">{{ in_progress_count }}</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+                <div class="stat-icon primary"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card danger">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <div class="stat-value">{{ urgent_count }}</div>
+                    <div class="stat-label">Urgent</div>
+                </div>
+                <div class="stat-icon danger"><i class="bi bi-exclamation-triangle"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Status</option>
+                <option value="queued" {% if current_filters.status=='queued' %}selected{% endif %}>Queued</option>
+                <option value="in_progress" {% if current_filters.status=='in_progress' %}selected{% endif %}>In
+                    Progress</option>
+                <option value="resolved" {% if current_filters.status=='resolved' %}selected{% endif %}>Resolved
+                </option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Priority</label>
+            <select name="priority" class="form-select">
+                <option value="">All Priorities</option>
+                <option value="1" {% if current_filters.priority=='1' %}selected{% endif %}>High</option>
+                <option value="2" {% if current_filters.priority=='2' %}selected{% endif %}>Normal</option>
+                <option value="3" {% if current_filters.priority=='3' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                <option value="maintenance" {% if current_filters.category=='maintenance' %}selected{% endif %}>
+                    Maintenance</option>
+                <option value="billing" {% if current_filters.category=='billing' %}selected{% endif %}>Billing</option>
+                <option value="document_request" {% if current_filters.category=='document_request' %}selected{% endif
+                    %}>Document Request</option>
+                <option value="complaint" {% if current_filters.category=='complaint' %}selected{% endif %}>Complaint
+                </option>
+                <option value="inquiry" {% if current_filters.category=='inquiry' %}selected{% endif %}>Inquiry</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-funnel me-2"></i>Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Request List -->
+<div class="card">
+    <div class="card-body p-0">
+        {% for req in requests.items %}
+        <a href="{{ url_for('requests.view', id=req.id) }}"
+            class="queue-item {% if req.priority == 1 %}urgent{% endif %}">
+            <div class="queue-priority {{ 'high' if req.priority == 1 else 'normal' if req.priority == 2 else 'low' }}">
+            </div>
+            <div class="queue-content">
+                <div class="queue-subject">{{ req.subject }}</div>
+                <div class="queue-meta">
+                    <span class="badge badge-{{ req.get_status_color() }} me-2">{{ req.status|replace('_', ' ')|title
+                        }}</span>
+                    <span class="me-2">{{ req.get_category_label() }}</span>
+                    <span class="text-muted">{{ req.owner.full_name if req.owner else 'N/A' }}</span>
+                    <span class="text-muted ms-2">• {{ req.submitted_at.strftime('%b %d, %Y') }}</span>
+                </div>
+            </div>
+            <span class="badge badge-{{ req.get_priority_color() }}">{{ req.get_priority_label() }}</span>
+        </a>
+        {% else %}
+        <div class="empty-state py-5">
+            <i class="bi bi-inbox empty-state-icon"></i>
+            <h5 class="empty-state-title">No requests found</h5>
+            <p class="empty-state-text">The queue is empty. Great job!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if requests.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if requests.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('requests.index', page=requests.prev_num, **current_filters) }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for page in requests.iter_pages() %}
+        {% if page %}
+        <li class="page-item {% if page == requests.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('requests.index', page=page, **current_filters) }}">{{ page }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if requests.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('requests.index', page=requests.next_num, **current_filters) }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

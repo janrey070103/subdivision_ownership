@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Logs - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Activity Logs</h1>
+        <p class="page-subtitle">System audit trail</p>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-bar">
+    <form method="GET" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Module</label>
+            <select name="module" class="form-select">
+                <option value="">All Modules</option>
+                {% for m in modules %}
+                <option value="{{ m }}" {% if current_filters.module==m %}selected{% endif %}>{{ m|capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Action</label>
+            <select name="action" class="form-select">
+                <option value="">All Actions</option>
+                {% for a in actions %}
+                <option value="{{ a }}" {% if current_filters.action==a %}selected{% endif %}>{{ a|capitalize }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-funnel me-2"></i>Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th width="160">Timestamp</th>
+                <th>User</th>
+                <th width="100">Action</th>
+                <th width="100">Module</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs.items %}
+            <tr>
+                <td class="text-muted fs-sm">{{ log.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+                <td>{{ log.user.username if log.user else 'System' }}</td>
+                <td>
+                    <span class="badge badge-{{ log.get_action_color() }}">
+                        <i class="bi {{ log.get_action_icon() }} me-1"></i>{{ log.action|capitalize }}
+                    </span>
+                </td>
+                <td>{{ log.module|capitalize }}</td>
+                <td class="fs-sm">{{ log.description }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center py-5">No logs found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if logs.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% for page in logs.iter_pages() %}
+        {% if page %}
+        <li class="page-item {% if page == logs.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('admin.logs', page=page, **current_filters) }}">{{ page }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

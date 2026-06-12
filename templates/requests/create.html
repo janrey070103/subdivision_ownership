@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}New Request - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('requests.index') }}">Requests</a></li>
+                <li class="breadcrumb-item active">New Request</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Submit Request</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Request Details</div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    {% if current_user.is_staff() and owners %}
+                    <div class="mb-3">
+                        <label class="form-label">Resident/Owner <span class="text-danger">*</span></label>
+                        <select name="owner_id" class="form-select" required>
+                            <option value="">Select resident...</option>
+                            {% for owner in owners %}
+                            <option value="{{ owner.id }}">{{ owner.full_name }} {% if owner.email %}({{ owner.email
+                                }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Category <span class="text-danger">*</span></label>
+                            <select name="category" class="form-select" required>
+                                <option value="">Select category...</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="billing">Billing Inquiry</option>
+                                <option value="document_request">Document Request</option>
+                                <option value="complaint">Complaint</option>
+                                <option value="inquiry">General Inquiry</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        {% if current_user.is_staff() %}
+                        <div class="col-md-6">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="2">Normal</option>
+                                <option value="1">High (Urgent)</option>
+                                <option value="3">Low</option>
+                            </select>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Subject <span class="text-danger">*</span></label>
+                        <input type="text" name="subject" class="form-control"
+                            placeholder="Brief description of your request" required>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Description <span class="text-danger">*</span></label>
+                        <textarea name="description" class="form-control" rows="5"
+                            placeholder="Provide detailed information about your request..." required></textarea>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-2"></i>Submit Request
+                        </button>
+                        <a href="{{ url_for('requests.index') }}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

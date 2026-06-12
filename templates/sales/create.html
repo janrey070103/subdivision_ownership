@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}New Sale - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('sales.index') }}">Sales</a></li>
+                <li class="breadcrumb-item active">New Transaction</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">New Sale Transaction</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Transaction Details</div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <!-- Property Selection -->
+                    <div class="mb-4">
+                        <label class="form-label">Property <span class="text-danger">*</span></label>
+                        <select name="property_id" class="form-select" required>
+                            <option value="">Select available property...</option>
+                            {% for p in properties %}
+                            <option value="{{ p.id }}">{{ p.block_lot }} - ₱{{ '{:,.2f}'.format(p.price) }} ({{
+                                '{:,.2f}'.format(p.area_sqm) }} sqm)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <hr class="my-4">
+                    <h6 class="text-muted mb-3">Buyer Information</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">Buyer Name <span class="text-danger">*</span></label>
+                        <input type="text" name="buyer_name" class="form-control" required>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="buyer_email" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" name="buyer_phone" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Address</label>
+                        <textarea name="buyer_address" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <hr class="my-4">
+                    <h6 class="text-muted mb-3">Payment Terms</h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Selling Price (₱) <span class="text-danger">*</span></label>
+                            <input type="number" name="selling_price" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Reservation Fee (₱)</label>
+                            <input type="number" name="reservation_fee" class="form-control" step="0.01" min="0"
+                                value="0">
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Payment Type</label>
+                        <select name="payment_type" class="form-select">
+                            <option value="cash">Cash</option>
+                            <option value="installment">Installment</option>
+                            <option value="bank_financing">Bank Financing</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Create Transaction
+                        </button>
+                        <a href="{{ url_for('sales.index') }}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{{ request.request_number }} - Request Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('requests.index') }}">Requests</a></li>
+                <li class="breadcrumb-item active">{{ request.request_number }}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ request.request_number }}</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Request Details -->
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Request Details</h5>
+                <div>
+                    <span class="badge badge-{{ request.get_priority_color() }} me-2">{{ request.get_priority_label() }}
+                        Priority</span>
+                    <span class="badge badge-{{ request.get_status_color() }}">{{ request.status|replace('_', ' ')|title
+                        }}</span>
+                </div>
+            </div>
+            <div class="detail-body">
+                <div class="detail-row">
+                    <div class="detail-label">Subject</div>
+                    <div class="detail-value fw-semibold">{{ request.subject }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Category</div>
+                    <div class="detail-value">{{ request.get_category_label() }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Submitted By</div>
+                    <div class="detail-value">
+                        {% if request.owner %}
+                        <a href="{{ url_for('admin.view_owner', id=request.owner.id) }}">{{ request.owner.full_name
+                            }}</a>
+                        {% else %}N/A{% endif %}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Submitted</div>
+                    <div class="detail-value">{{ request.submitted_at.strftime('%B %d, %Y at %I:%M %p') }}</div>
+                </div>
+                {% if request.assignee %}
+                <div class="detail-row">
+                    <div class="detail-label">Assigned To</div>
+                    <div class="detail-value">{{ request.assignee.full_name }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Description</h5>
+            </div>
+            <div class="detail-body">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ request.description }}</p>
+            </div>
+        </div>
+
+        <!-- Response Notes -->
+        {% if request.response_notes %}
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Response Notes</h5>
+            </div>
+            <div class="detail-body">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ request.response_notes }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Resolution -->
+        {% if request.resolution_notes %}
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Resolution</h5>
+            </div>
+            <div class="detail-body">
+                <p class="mb-0" style="white-space: pre-wrap;">{{ request.resolution_notes }}</p>
+                {% if request.resolved_at %}
+                <p class="text-muted fs-sm mt-2 mb-0">
+                    <i class="bi bi-clock me-1"></i>
+                    Resolved on {{ request.resolved_at.strftime('%B %d, %Y at %I:%M %p') }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Actions Sidebar -->
+    <div class="col-lg-4">
+        {% if current_user.is_staff() %}
+        <div class="card mb-3">
+            <div class="card-header">Actions</div>
+            <div class="card-body">
+                {% if request.status == 'queued' %}
+                <form method="POST" action="{{ url_for('requests.process', id=request.id) }}" class="mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fs-sm">Response Notes</label>
+                        <textarea name="response_notes" class="form-control" rows="2"
+                            placeholder="Initial response..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-play-circle me-2"></i>Start Processing
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ url_for('requests.escalate', id=request.id) }}" class="mb-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-arrow-up-circle me-2"></i>Escalate Priority
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if request.status in ['queued', 'in_progress'] %}
+                <form method="POST" action="{{ url_for('requests.resolve', id=request.id) }}" class="mb-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fs-sm">Resolution Notes <span class="text-danger">*</span></label>
+                        <textarea name="resolution_notes" class="form-control" rows="3"
+                            placeholder="Describe how this was resolved..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle me-2"></i>Mark Resolved
+                    </button>
+                </form>
+
+                <hr>
+
+                <form method="POST" action="{{ url_for('requests.cancel', id=request.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="reason" value="Cancelled by staff">
+                    <button type="submit" class="btn btn-outline-secondary w-100"
+                        onclick="return confirm('Cancel this request?');">
+                        <i class="bi bi-x-circle me-2"></i>Cancel Request
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if request.status == 'resolved' %}
+                <div class="text-center py-3">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                    <p class="mt-2 mb-0 text-success fw-semibold">Request Resolved</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Contact Info -->
+        {% if request.owner %}
+        <div class="card">
+            <div class="card-header">Contact Information</div>
+            <div class="card-body">
+                <p class="fw-semibold mb-1">{{ request.owner.full_name }}</p>
+                {% if request.owner.email %}
+                <p class="mb-1 fs-sm">
+                    <i class="bi bi-envelope me-2 text-muted"></i>{{ request.owner.email }}
+                </p>
+                {% endif %}
+                {% if request.owner.mobile or request.owner.phone %}
+                <p class="mb-0 fs-sm">
+                    <i class="bi bi-phone me-2 text-muted"></i>{{ request.owner.mobile or request.owner.phone }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

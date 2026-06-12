@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}{{ owner.full_name }} - Owner Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.owners') }}">Owners</a></li>
+                <li class="breadcrumb-item active">{{ owner.full_name }}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ owner.full_name }}</h1>
+    </div>
+    <a href="{{ url_for('admin.edit_owner', id=owner.id) }}" class="btn btn-primary">
+        <i class="bi bi-pencil me-2"></i>Edit
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Owner Info -->
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Personal Information</h5>
+            </div>
+            <div class="detail-body">
+                <div class="detail-row">
+                    <div class="detail-label">Full Name</div>
+                    <div class="detail-value">{{ owner.full_name }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">{{ owner.email or '—' }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Mobile</div>
+                    <div class="detail-value">{{ owner.mobile or '—' }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Phone</div>
+                    <div class="detail-value">{{ owner.phone or '—' }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Address</div>
+                    <div class="detail-value">{{ owner.full_address or '—' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Properties -->
+        <div class="detail-section">
+            <div class="detail-header">
+                <h5 class="detail-title">Properties Owned</h5>
+                <span class="badge bg-primary">{{ properties|length }}</span>
+            </div>
+            <div class="detail-body p-0">
+                {% if properties %}
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Block/Lot</th>
+                            <th>Status</th>
+                            <th>Area</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prop in properties %}
+                        <tr>
+                            <td><a href="{{ url_for('properties.view', id=prop.id) }}">{{ prop.block_lot }}</a></td>
+                            <td><span class="badge badge-{{ prop.get_status_color() }}">{{ prop.status|capitalize
+                                    }}</span></td>
+                            <td>{{ '{:,.2f}'.format(prop.area_sqm) }} sqm</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center text-muted py-4">No properties owned</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Recent Requests -->
+        <div class="card">
+            <div class="card-header">Recent Requests</div>
+            <div class="card-body p-0">
+                {% if requests %}
+                <div class="list-group list-group-flush">
+                    {% for req in requests %}
+                    <a href="{{ url_for('requests.view', id=req.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <span class="fs-sm">{{ req.subject[:30] }}{% if req.subject|length > 30 %}...{% endif
+                                %}</span>
+                            <span class="badge badge-{{ req.get_status_color() }} fs-xs">{{ req.status|replace('_', '
+                                ')|title }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">No requests</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

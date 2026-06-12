@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Add Property - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('properties.index') }}">Properties</a></li>
+                <li class="breadcrumb-item active">Add New</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Add Property</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Property Information</div>
+            <div class="card-body">
+                <form method="POST" class="needs-validation" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Block Number <span class="text-danger">*</span></label>
+                            <input type="text" name="block_number" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Lot Number <span class="text-danger">*</span></label>
+                            <input type="text" name="lot_number" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label">Area (sqm) <span class="text-danger">*</span></label>
+                            <input type="number" name="area_sqm" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Price (₱) <span class="text-danger">*</span></label>
+                            <input type="number" name="price" class="form-control" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label">Property Type</label>
+                            <select name="property_type" class="form-select">
+                                <option value="residential">Residential</option>
+                                <option value="commercial">Commercial</option>
+                                <option value="corner_lot">Corner Lot</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="available">Available</option>
+                                <option value="reserved">Reserved</option>
+                                <option value="sold">Sold</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label class="form-label">Phase</label>
+                            <input type="text" name="phase" class="form-control" placeholder="e.g., Phase 1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Street</label>
+                            <input type="text" name="street" class="form-control" placeholder="Street name">
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3"
+                            placeholder="Optional notes about the property"></textarea>
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Save Property
+                        </button>
+                        <a href="{{ url_for('properties.index') }}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

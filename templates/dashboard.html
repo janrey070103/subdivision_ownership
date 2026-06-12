@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ current_user.first_name }}!</p>
+    </div>
+</div>
+
+<!-- Property Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card primary">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ total_properties }}</div>
+                    <div class="stat-label">Total Properties</div>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="bi bi-house-door"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value text-success">{{ available_properties }}</div>
+                    <div class="stat-label">Available</div>
+                </div>
+                <div class="stat-icon success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card warning">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value text-warning">{{ reserved_properties }}</div>
+                    <div class="stat-label">Reserved</div>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card info">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value text-info">{{ sold_properties }}</div>
+                    <div class="stat-label">Sold</div>
+                </div>
+                <div class="stat-icon info">
+                    <i class="bi bi-bag-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sales & Requests Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card primary">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ pending_sales }}</div>
+                    <div class="stat-label">Pending Sales</div>
+                </div>
+                <div class="stat-icon primary">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ completed_sales }}</div>
+                    <div class="stat-label">Completed Sales</div>
+                </div>
+                <div class="stat-icon success">
+                    <i class="bi bi-check2-all"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card warning">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value">{{ queued_requests }}</div>
+                    <div class="stat-label">Queued Requests</div>
+                </div>
+                <div class="stat-icon warning">
+                    <i class="bi bi-inbox"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card danger">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-value text-danger">{{ urgent_requests }}</div>
+                    <div class="stat-label">Urgent Requests</div>
+                </div>
+                <div class="stat-icon danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Row -->
+<div class="row g-4">
+    <!-- Recent Transactions -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cash-stack me-2 text-primary"></i>Recent Transactions</span>
+                <a href="{{ url_for('sales.index') }}" class="btn btn-sm btn-light">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_transactions %}
+                <div class="list-group list-group-flush">
+                    {% for txn in recent_transactions %}
+                    <a href="{{ url_for('sales.view', id=txn.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">{{ txn.transaction_number }}</div>
+                                <div class="text-muted fs-sm">{{ txn.buyer_name }}</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge badge-{{ txn.get_status_color() }}">{{ txn.status|capitalize
+                                    }}</span>
+                                <div class="text-primary fw-semibold fs-sm mt-1">₱{{ '{:,.2f}'.format(txn.selling_price)
+                                    }}</div>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-inbox empty-state-icon" style="font-size: 2rem;"></i>
+                    <p class="text-muted mb-0">No transactions yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-chat-left-text me-2 text-warning"></i>Recent Requests</span>
+                <a href="{{ url_for('requests.index') }}" class="btn btn-sm btn-light">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_requests %}
+                <div class="list-group list-group-flush">
+                    {% for req in recent_requests %}
+                    <a href="{{ url_for('requests.view', id=req.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex gap-3">
+                                <div class="queue-priority {{ 'high' if req.priority == 1 else 'normal' if req.priority == 2 else 'low' }}"
+                                    style="margin-top: 0.5rem;"></div>
+                                <div>
+                                    <div class="fw-semibold">{{ req.subject[:50] }}{% if req.subject|length > 50 %}...{%
+                                        endif %}</div>
+                                    <div class="text-muted fs-sm">{{ req.get_category_label() }}</div>
+                                </div>
+                            </div>
+                            <span class="badge badge-{{ req.get_status_color() }}">{{ req.status|replace('_', '
+                                ')|capitalize }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-chat-left empty-state-icon" style="font-size: 2rem;"></i>
+                    <p class="text-muted mb-0">No requests yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+{% if current_user.is_staff() %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning me-2 text-warning"></i>Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('properties.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>Add Property
+                    </a>
+                    <a href="{{ url_for('sales.create') }}" class="btn btn-success">
+                        <i class="bi bi-currency-dollar me-2"></i>New Sale
+                    </a>
+                    <a href="{{ url_for('admin.create_owner') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus me-2"></i>Add Owner
+                    </a>
+                    <a href="{{ url_for('requests.board') }}" class="btn btn-outline-warning">
+                        <i class="bi bi-kanban me-2"></i>Request Board
+                    </a>
+                    {% if current_user.is_admin() %}
+                    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-graph-up me-2"></i>Reports
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

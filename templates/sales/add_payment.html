@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Add Payment - Subdivision Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('sales.index') }}">Sales</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('sales.view', id=transaction.id) }}">{{
+                        transaction.transaction_number }}</a></li>
+                <li class="breadcrumb-item active">Add Payment</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Add Payment</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <!-- Transaction Summary -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Transaction:</span>
+                    <span class="fw-semibold">{{ transaction.transaction_number }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Buyer:</span>
+                    <span>{{ transaction.buyer_name }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Selling Price:</span>
+                    <span class="text-primary fw-semibold">₱{{ '{:,.2f}'.format(transaction.selling_price) }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Total Paid:</span>
+                    <span class="text-success fw-semibold">₱{{ '{:,.2f}'.format(transaction.total_paid) }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Balance:</span>
+                    <span class="text-danger fw-semibold">₱{{ '{:,.2f}'.format(transaction.balance) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="card">
+            <div class="card-header">Payment Details</div>
+            <div class="card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Payment Type <span class="text-danger">*</span></label>
+                        <select name="payment_type" class="form-select" required>
+                            <option value="reservation">Reservation Fee</option>
+                            <option value="downpayment">Downpayment</option>
+                            <option value="monthly">Monthly Payment</option>
+                            <option value="full">Full Payment</option>
+                            <option value="partial">Partial Payment</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount (₱) <span class="text-danger">*</span></label>
+                        <input type="number" name="amount" class="form-control" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select name="payment_method" class="form-select">
+                            <option value="cash">Cash</option>
+                            <option value="check">Check</option>
+                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="gcash">GCash</option>
+                            <option value="maya">Maya</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Reference Number</label>
+                        <input type="text" name="reference_number" class="form-control"
+                            placeholder="Check/Transaction reference">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle me-2"></i>Record Payment
+                        </button>
+                        <a href="{{ url_for('sales.view', id=transaction.id) }}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
