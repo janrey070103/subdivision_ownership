@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subdivision Ownership Management System</title>
+    <meta name="description" content="Static landing page for the Subdivision Ownership Management System repository.">
+    <style>
+        :root {
+            --bg: #07111f;
+            --panel: rgba(10, 18, 33, 0.82);
+            --panel-border: rgba(148, 163, 184, 0.22);
+            --text: #e5eefc;
+            --muted: #9fb2cf;
+            --accent: #5eead4;
+            --accent-strong: #14b8a6;
+            --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(94, 234, 212, 0.15), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(20, 184, 166, 0.18), transparent 30%),
+                linear-gradient(135deg, #030712 0%, #091427 52%, #08101a 100%);
+        }
+
+        .wrap {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 32px;
+        }
+
+        .card {
+            width: min(860px, 100%);
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 28px;
+            padding: clamp(28px, 5vw, 56px);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(94, 234, 212, 0.1);
+            color: var(--accent);
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 18px 0 16px;
+            font-size: clamp(2.4rem, 6vw, 4.9rem);
+            line-height: 0.95;
+            letter-spacing: -0.05em;
+        }
+
+        .lead {
+            margin: 0;
+            max-width: 58ch;
+            font-size: clamp(1rem, 2vw, 1.18rem);
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 0 20px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #03141c;
+            border: 1px solid transparent;
+        }
+
+        .btn-secondary {
+            color: var(--text);
+            border: 1px solid var(--panel-border);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 36px;
+        }
+
+        .tile {
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .tile strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .tile span {
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .note {
+            margin-top: 28px;
+            padding: 16px 18px;
+            border-left: 4px solid var(--accent);
+            border-radius: 0 14px 14px 0;
+            background: rgba(94, 234, 212, 0.08);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="wrap">
+        <section class="card" aria-labelledby="title">
+            <div class="eyebrow">GitHub Pages entry point</div>
+            <h1 id="title">Subdivision Ownership Management System</h1>
+            <p class="lead">
+                This repository contains the project source code. GitHub Pages can serve this static landing page,
+                but the Flask backend, templates, and database features still need a Python host such as Render,
+                Railway, PythonAnywhere, or a VPS.
+            </p>
+
+            <div class="actions">
+                <a class="btn btn-primary" href="https://github.com/janrey070103/subdivision_ownership" target="_blank" rel="noreferrer">Open Repository</a>
+                <a class="btn btn-secondary" href="https://help.github.com/pages/" target="_blank" rel="noreferrer">GitHub Pages Help</a>
+            </div>
+
+            <div class="grid" role="list" aria-label="Project highlights">
+                <div class="tile" role="listitem">
+                    <strong>Property management</strong>
+                    <span>Track subdivision properties, owners, and related records.</span>
+                </div>
+                <div class="tile" role="listitem">
+                    <strong>Sales workflow</strong>
+                    <span>Manage transactions, payments, and sales boards in the app.</span>
+                </div>
+                <div class="tile" role="listitem">
+                    <strong>Requests and reports</strong>
+                    <span>Handle resident requests and view administrative reporting tools.</span>
+                </div>
+            </div>
+
+            <div class="note">
+                If you want the full application online, host the Flask app separately and keep GitHub Pages only for
+                static content or a project landing page.
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>
